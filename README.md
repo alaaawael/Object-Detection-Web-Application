@@ -1,123 +1,117 @@
-# Object-Detection-Web-Application
-YOLOv3 Object Detection Web App
+# Object Detection Web Application
 
-A Flask-based web application for object detection using the YOLOv3 model, pre-trained on the COCO dataset. Upload images to detect objects, view results with bounding boxes, and save processed images.
-Table of Contents
+Upload a photo in the browser and get it back with every object YOLOv3 can find boxed and labelled.
 
-Features
+<!-- Screenshot: drop the upload page here, e.g. ![Upload page](docs/upload.png) -->
+<!-- Screenshot: drop a detection result here, e.g. ![Detection result](docs/result.png) -->
 
-Prerequisites
-Installation
-Usage
-Configuration
-Notes
-Troubleshooting
-Contributing
-License
+## What it does
 
-Features
+A small web app around a pre-trained YOLOv3 model. You choose an image, the server runs detection on it, draws bounding boxes with class names and confidence scores, saves the processed image, and shows it back to you. Detection runs on the 80 COCO classes, so it recognises people, cars, bottles, laptops, chairs and so on.
 
-Upload images (PNG, JPG, JPEG, JFIF) for object detection.
-Uses YOLOv3 to detect 80 object classes from the COCO dataset.
-Displays bounding boxes with class labels and confidence scores.
-Supports images up to 16MB.
-Saves processed images in an output directory.
+The detector itself is a pre-trained YOLOv3, so the work here is in making it hold up on real images: tuning confidence and IoU so the boxes are readable rather than noisy, handling odd formats and sizes, and putting the whole thing behind a page anyone can use without a terminal.
 
+## Features
 
-Prerequisites
+- Upload JPG, PNG or JFIF images up to 16 MB
+- YOLOv3 detection on 80 COCO classes with configurable confidence and IoU thresholds
+- Bounding boxes with class label and confidence drawn onto the image
+- Processed images saved to an output folder and shown on a result page
+- The model is loaded once at startup, not on every request
+- Input validation with a clear error message for the wrong file type or size
 
-Python 3.7 or higher
-TensorFlow (1.x or 2.x with compatibility mode)
-Flask, Pillow (PIL), NumPy, OpenCV (cv2), Seaborn
-Web browser for accessing the app
-yolov3.weights (download from YOLO official site)
-coco.names (file with COCO class names)
+## Tech stack
 
-Installation
+- Python 3.7+
+- Flask 2.0 and Werkzeug
+- TensorFlow 2.8 in graph mode (`tf.compat.v1`) running the YOLOv3 weights
+- OpenCV, Pillow, NumPy
+- HTML, CSS and Jinja templates
 
-Clone the repository:
-git clone https://github.com/alaaawael/your-repo.git
+## Project structure
 
-
-
-Set up a virtual environment):
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-
-Install dependencies:
-pip install -r requirements.txt
-
-
-Download YOLOv3 weights:Download yolov3.weights from the official YOLO website and place it in the project directory. 
-Verify directory structure:
-your-repo/
-├── app.py
-├── object_detection.py
-├── yolov3.weights
-├── coco.names
-├── requirements.txt
+```
+Object-Detection-Web-Application/
+├── app.py                 # Flask app: routes, upload handling, model setup
+├── object_detection.py    # YOLOv3 model, weight loading, box drawing
 ├── templates/
-│   ├── index.html
-│   ├── result.html
-├── uploads/  
-├── output/   
+│   ├── index.html         # upload page
+│   └── result.html        # result page
+├── styles.css             # shared styles
+├── coco.names             # the 80 COCO class names
+├── futur.ttf              # font used for labels
+├── requirements.txt       # pinned dependencies
+├── office.jpg             # sample image
+├── uploads/               # incoming files (created at runtime)
+└── output/                # processed files (created at runtime)
+```
 
+`app.py` renders both pages with `render_template`, so they must sit inside a `templates/` folder. The files in this repository are named `index.html` and `result.html` at the root; move them into `templates/` before running.
 
+## Setup
 
-Usage
+```bash
+git clone https://github.com/alaaawael/Object-Detection-Web-Application.git
+cd Object-Detection-Web-Application
 
-Run the Flask application:
+python -m venv venv
+# Windows: venv\Scripts\activate
+# macOS / Linux:
+source venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+Then:
+
+1. Create the templates folder and move the two pages into it:
+   ```bash
+   mkdir -p templates
+   mv index.html result.html templates/
+   ```
+2. Download the YOLOv3 weights (about 237 MB) and put `yolov3.weights` in the project root next to `app.py`:
+   ```
+   https://pjreddie.com/media/files/yolov3.weights
+   ```
+3. `coco.names` is already in the repository and must stay in the root.
+
+If `pip install` fails on Python 3.11 or newer, the pinned versions are the cause: `tensorflow==2.8.0` and `numpy==1.21.6` need Python 3.8 to 3.10. Use a 3.9 interpreter for this project, or relax the pins.
+
+## Usage
+
+```bash
 python app.py
+```
 
-The app starts at http://localhost:5000.
+Open `http://localhost:5000`, choose `office.jpg` from the repository and press upload. The result page shows the image with boxes drawn around each detected object, and the processed file is written to `output/detected_office.jpg`.
 
-Access the web interface:Open http://localhost:5000 in a browser.
+Tuning lives in `app.py`:
 
-Upload an image:
+| Setting | Value | What it changes |
+| --- | --- | --- |
+| `model_size` | `(416, 416)` | Input resolution. Higher is more accurate and slower |
+| `confidence_threshold` | `0.5` | Lower shows more boxes, including weak guesses |
+| `iou_threshold` | `0.5` | How aggressively overlapping boxes are merged |
+| `max_output_size` | `10` | Maximum boxes drawn per image |
+| `MAX_CONTENT_LENGTH` | `16 MB` | Largest accepted upload |
 
-Select an image (PNG, JPG, JPEG, or JFIF).
-Click "Upload" to process the image with YOLOv3.
-View the result with bounding boxes and labels.
+Debug mode is on (`debug=True`). Turn it off before putting this anywhere public.
 
+## What I learned
 
-View results:Processed images are saved in the output directory with the prefix detected_.
+- Running a model in TensorFlow graph mode and feeding it a single image at inference time.
+- Handling file uploads safely: extension check, size limit, separate upload and output folders.
+- Initialising a model once at startup so a request only pays for inference.
+- Drawing on images with OpenCV and handing the result back through a web page.
 
+## What is next
 
-Configuration
-In app.py:
+- Move detection to a background job so a large image does not block the request.
+- Add a short video or webcam option, reusing the same drawing code.
+- Dockerise the app and mount the weights as a volume instead of keeping them local.
+- Deploy it and add the live URL at the top of this README.
+- Add a test that uploads the sample image and asserts at least one box comes back.
 
-UPLOAD_FOLDER: uploads (for uploaded images).
-OUTPUT_FOLDER: output (for processed images).
-ALLOWED_EXTENSIONS: png, jpg, jpeg, jfif.
-MAX_CONTENT_LENGTH: 16MB (max upload size).
-YOLOv3 parameters:
-model_size: (416, 416)
-max_output_size: 10
-iou_threshold: 0.5
-confidence_threshold: 0.5
+## License
 
-
-
-Notes
-
-TensorFlow runs in compatibility mode for 1.x and 2.x support.
-YOLOv3 model is initialized once at app startup for efficiency.
-yolov3.weights must be in the project directory.
-Debug mode is enabled by default (debug=True). Disable in production.
-Font fallback to default if arial.ttf is unavailable.
-
-Troubleshooting
-
-File not found: Ensure yolov3.weights and coco.names are in the project directory.
-TensorFlow issues: Check TensorFlow compatibility with your Python version.
-Image not processed: Verify image size (<16MB) and format.
-Font errors: The app uses default font if arial.ttf is missing.
-
-
-
-
-License
-This project is licensed under the MIT License.
-
-
+MIT.
