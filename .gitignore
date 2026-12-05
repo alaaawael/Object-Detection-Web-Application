@@ -1,0 +1,12 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# model weights and runtime folders
+yolov3.weights
+uploads/*
+output/*
+!uploads/.gitkeep
+!output/.gitkeep
+temp
