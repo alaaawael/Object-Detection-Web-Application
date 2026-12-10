@@ -1,3 +1,5 @@
+import os
+os.environ.setdefault('TF_USE_LEGACY_KERAS', '1')  # Keras 3 cannot run this graph-mode code
 import tensorflow as tf
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont

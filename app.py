@@ -1,4 +1,9 @@
 import os
+
+# TensorFlow 2.16 and newer ship Keras 3, which cannot run this model's
+# graph-mode (tf.compat.v1) code. Use the Keras 2 package (tf-keras) instead.
+os.environ.setdefault('TF_USE_LEGACY_KERAS', '1')
+
 import secrets
 from flask import Flask, render_template, request, redirect, url_for, send_from_directory, flash
 from werkzeug.utils import secure_filename

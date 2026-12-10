@@ -2,8 +2,9 @@
 
 Upload a photo in the browser and get it back with every object YOLOv3 can find boxed and labelled.
 
-<!-- Screenshot: drop the upload page here, e.g. ![Upload page](docs/upload.png) -->
-<!-- Screenshot: drop a detection result here, e.g. ![Detection result](docs/result.png) -->
+![Detection result](images/object-detection-result.png)
+
+The result page for the sample `office.jpg` image, with YOLOv3 boxes drawn around the people, chairs, monitors and other objects it found.
 
 ## What it does
 
@@ -22,7 +23,7 @@ The detector itself is a pre-trained YOLOv3, so the work here is in making it ho
 
 ## Tech stack
 
-- Python 3.7+
+- Python 3.10 to 3.12
 - Flask 2.0 and Werkzeug
 - TensorFlow 2.8 in graph mode (`tf.compat.v1`) running the YOLOv3 weights
 - OpenCV, Pillow, NumPy
@@ -37,7 +38,9 @@ Object-Detection-Web-Application/
 ├── templates/
 │   ├── index.html         # upload page
 │   └── result.html        # result page
-├── styles.css             # shared styles
+├── static/
+│   └── styles.css         # shared styles
+├── images/                # screenshots used by this README
 ├── coco.names             # the 80 COCO class names
 ├── futur.ttf              # font used for labels
 ├── requirements.txt       # pinned dependencies
@@ -46,7 +49,7 @@ Object-Detection-Web-Application/
 └── output/                # processed files (created at runtime)
 ```
 
-`app.py` renders both pages with `render_template`, so they must sit inside a `templates/` folder. The files in this repository are named `index.html` and `result.html` at the root; move them into `templates/` before running.
+`app.py` renders both pages with `render_template`, so they live in `templates/`, and `styles.css` sits in `static/` so Flask serves it at `/static/styles.css`.
 
 ## Setup
 
@@ -64,18 +67,13 @@ pip install -r requirements.txt
 
 Then:
 
-1. Create the templates folder and move the two pages into it:
-   ```bash
-   mkdir -p templates
-   mv index.html result.html templates/
-   ```
-2. Download the YOLOv3 weights (about 237 MB) and put `yolov3.weights` in the project root next to `app.py`:
+1. Download the YOLOv3 weights (about 237 MB) and put `yolov3.weights` in the project root next to `app.py`:
    ```
    https://pjreddie.com/media/files/yolov3.weights
    ```
-3. `coco.names` is already in the repository and must stay in the root.
+2. `coco.names` is already in the repository and must stay in the root.
 
-If `pip install` fails on Python 3.11 or newer, the pinned versions are the cause: `tensorflow==2.8.0` and `numpy==1.21.6` need Python 3.8 to 3.10. Use a 3.9 interpreter for this project, or relax the pins.
+This project needs **Python 3.10, 3.11 or 3.12**; the pinned versions have wheels for all three. The model is graph-mode TensorFlow code, so `app.py` sets `TF_USE_LEGACY_KERAS=1` and the requirements include `tf-keras`: TensorFlow 2.16 ships Keras 3, which cannot run this model. No system packages are needed beyond the Python ones.
 
 ## Usage
 
